@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Myrestaurant - תוכן לספר הפרויקט</title>
+<style>
+  body { font-family: David, Arial, sans-serif; font-size: 12pt; line-height: 1.6; max-width: 900px; margin: 30px auto; padding: 0 20px; color: #1f2328; }
+  h1 { color: #7B241C; font-size: 22pt; border-bottom: 2px solid #C0392B; padding-bottom: 6px; }
+  h2 { color: #7B241C; font-size: 17pt; margin-top: 36px; }
+  h3 { color: #922B21; font-size: 14pt; margin-top: 24px; }
+  img { max-width: 100%; border: 1px solid #ddd; margin: 10px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+  th, td { border: 1px solid #bbb; padding: 6px 8px; text-align: right; vertical-align: top; }
+  th { background: #FADBD8; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 10pt; direction: ltr; text-align: left; }
+  pre { background: #f6f8fa; border: 1px solid #ddd; padding: 10px; overflow-x: auto; white-space: pre; }
+  .note { background: #FEF9E7; border-right: 4px solid #B7950B; padding: 8px 12px; }
+  .todo { background: #EBF5FB; border-right: 4px solid #2471A3; padding: 8px 12px; }
+  .ltr { direction: ltr; unicode-bidi: embed; }
+</style>
+</head>
+<body>
+
+<h1>Myrestaurant - תוכן לספר הפרויקט</h1>
+<p class="note">הקובץ הזה מכיל את התוכן והתרשימים לפרקים בטמפלט של ספר הפרויקט. אפשר להעתיק כל פרק לקובץ ה-Word (הכותרות כאן תואמות לכותרות בטמפלט).
+התרשימים נמצאים גם כקבצי PNG בתיקייה <span class="ltr">Docs/diagrams</span>. במקומות המסומנים בכחול צריך להוסיף צילומי מסך מהאפליקציה.</p>
+
+<!-- ===================================================================== -->
+<h2>תיאור תחום הידע</h2>
+
+<h3>ישויות</h3>
+<table>
+  <tr><th>ישות</th><th>תיאור</th><th>טבלה / מחלקה</th></tr>
+  <tr><td>אורח</td><td>מי שפתח את האפליקציה ולא התחבר. יכול להירשם, להתחבר ולהוסיף דירוג מסעדה.</td><td>-</td></tr>
+  <tr><td>משתמש רשום</td><td>משתמש עם שם משתמש וסיסמה. אחרי כניסה יכול לבחור מה חשוב לו ולקבל את 10 המסעדות הכי מתאימות.</td><td class="ltr">Users / User</td></tr>
+  <tr><td>מסעדה</td><td>מסעדה מזוהה לפי שם + מיקום (עיר). נוצרת אוטומטית בפעם הראשונה שמישהו מדרג אותה.</td><td class="ltr">Restaurants / Restaurant</td></tr>
+  <tr><td>דירוג</td><td>ציון מ-1 עד 10 לאוכל, לשירות ולמחיר (10 = משתלם מאוד) שמשתמש או אורח נתן למסעדה.</td><td class="ltr">Ratings / Rating</td></tr>
+  <tr><td>העדפות חיפוש</td><td>המיקום הרצוי וכמה חשוב (1-10) האוכל, השירות והמחיר למשתמש ברגע זה. לא נשמר בבסיס הנתונים.</td><td class="ltr">SearchCriteria</td></tr>
+  <tr><td>פריט היסטוריה</td><td>דירוג שהמשתמש המחובר נתן, יחד עם שם המסעדה והמיקום שלה.</td><td class="ltr">RatingHistoryItem</td></tr>
+  <tr><td>תוצאת המלצה</td><td>מסעדה עם ממוצעי הדירוגים שלה והציון האישי שחושב עבור המשתמש.</td><td class="ltr">RestaurantResult</td></tr>
+</table>
+
+<h3>תהליכים</h3>
+<table>
+  <tr><th>תהליך</th><th>תיאור</th><th>ישויות מעורבות</th></tr>
+  <tr><td>הרשמה</td><td>האורח מזין שם משתמש וסיסמה. אחרי בדיקות תקינות ובדיקה שהשם פנוי, נשמר משתמש חדש עם סיסמה מוצפנת (Hash), והאפליקציה חוזרת למסך הבית.</td><td>אורח, משתמש</td></tr>
+  <tr><td>כניסה</td><td>המשתמש מזין שם משתמש וסיסמה. אם הם נכונים - הוא מחובר ועובר למסך ההעדפות.</td><td>משתמש</td></tr>
+  <tr><td>הוספת דירוג</td><td>מזינים שם מסעדה, מיקום וציון 1-10 לאוכל, שירות ומחיר. אם המסעדה לא קיימת - היא נוצרת. הדירוג נשמר; אורח חוזר למסך הבית, ומשתמש מחובר חוזר לאזור האישי שלו (והדירוג נשמר על שמו).</td><td>אורח / משתמש, מסעדה, דירוג</td></tr>
+  <tr><td>חיפוש מסעדה מתאימה</td><td>משתמש מחובר בוחר מיקום וכמה חשוב לו כל אחד מהפרמטרים. המערכת מחשבת לכל מסעדה במיקום ציון אישי ומציגה את 10 הטובות ביותר.</td><td>משתמש, העדפות חיפוש, מסעדה, דירוג, תוצאת המלצה</td></tr>
+  <tr><td>צפייה בהיסטוריה ומחיקת דירוג</td><td>משתמש מחובר רואה את כל הדירוגים שנתן (מהחדש לישן) ויכול למחוק דירוג אחרי אישור. משתמש יכול למחוק רק דירוגים שלו.</td><td>משתמש, דירוג, מסעדה</td></tr>
+  <tr><td>התנתקות</td><td>המשתמש מתנתק (ממסך ההעדפות או ממסך התוצאות) וחוזר למסך הבית כאורח.</td><td>משתמש</td></tr>
+</table>
+
+<!-- ===================================================================== -->
+<h2>מבנה / ארכיטקטורה</h2>
+
+<h3>תכנון מסכים - תרשים זרימת מסכים (Screen Flow Diagram)</h3>
+<p>האפליקציה נפתחת במסך פתיחה, שממנו עוברים למסך הבית עם שלוש אפשרויות: הרשמה, כניסה עם משתמש קיים והוספת דירוג מסעדה.
+הרשמה והוספת דירוג מחזירות למסך הבית אחרי הגשה. כניסה מוצלחת מובילה למסך ההעדפות ומשם למסך הראשי עם 10 המסעדות הכי מתאימות.
+מסכי ההעדפות, התוצאות וההיסטוריה (בירוק) פתוחים רק למשתמש מחובר. מתוך מסך ההעדפות משתמש מחובר יכול גם להוסיף דירוג (ולחזור לאותו מסך), לצפות בהיסטוריית הדירוגים שלו ולהתנתק.</p>
+<img src="diagrams/screen-flow.png" alt="תרשים זרימת מסכים">
+
+<h3>תרשימי זרימה של התהליכים</h3>
+<p>לכל פעולה שמשנה או קוראת את בסיס הנתונים יש בדיקות ולידציה <b>לפני</b> הגישה לבסיס הנתונים. אם הקלט לא תקין, מוצגת הודעה אדומה והמשתמש נשאר באותו מסך.</p>
+<img src="diagrams/flow-register.png" alt="תרשים זרימה - הרשמה">
+<img src="diagrams/flow-login.png" alt="תרשים זרימה - כניסה">
+<img src="diagrams/flow-add-rating.png" alt="תרשים זרימה - הוספת דירוג">
+<img src="diagrams/flow-recommendation.png" alt="תרשים זרימה - חיפוש המסעדות">
+
+<h3>פירוט המסכים</h3>
+
+<h3>1. מסך פתיחה (WelcomePage)</h3>
+<p><b>תיאור:</b> המסך הראשון שנפתח. מציג את שם האפליקציה ואת הרעיון שלה בקצרה.</p>
+<p class="todo">תמונת מסך: [להוסיף]</p>
+<table>
+  <tr><th>אלמנט</th><th>תפקיד</th></tr>
+  <tr><td>כותרת Myrestaurant ואייקון 🍽️</td><td>שם האפליקציה.</td></tr>
+  <tr><td>טקסט הסבר</td><td>משפט שמסביר מה האפליקציה עושה.</td></tr>
+  <tr><td>כפתור "בואו נתחיל"</td><td>מעבר למסך הבית.</td></tr>
+</table>
+
+<h3>2. מסך הבית (HomePage)</h3>
+<p><b>תיאור:</b> מרכז הניווט של האפליקציה, עם שלוש האפשרויות.</p>
+<p class="todo">תמונת מסך: [להוסיף]</p>
+<table>
+  <tr><th>אלמנט</th><th>תפקיד</th></tr>
+  <tr><td>כפתור "הרשמה לאתר"</td><td>מעבר למסך ההרשמה.</td></tr>
+  <tr><td>כפתור "כניסה עם משתמש קיים"</td><td>מעבר למסך הכניסה.</td></tr>
+  <tr><td>כפתור "הוספת דירוג מסעדה"</td><td>מעבר למסך הוספת דירוג (פתוח גם לאורחים).</td></tr>
+</table>
+
+<h3>3. מסך הרשמה (RegisterPage)</h3>
+<p><b>תיאור:</b> יצירת משתמש חדש. אחרי הגשה מוצלחת מוצגת הודעה ויש חזרה למסך הבית.</p>
+<p class="todo">תמונת מסך: [להוסיף]</p>
+<table>
+  <tr><th>אלמנט</th><th>תפקיד</th></tr>
+  <tr><td>תיבת טקסט "שם משתמש"</td><td>3-20 תווים: אותיות, ספרות או קו תחתון. שם שכבר תפוס נדחה.</td></tr>
+  <tr><td>תיבת טקסט "סיסמה" (מוסתרת)</td><td>לפחות 6 תווים, עם לפחות אות אחת וספרה אחת.</td></tr>
+  <tr><td>הודעת שגיאה (אדומה)</td><td>מופיעה רק כשיש בעיה בקלט ומסבירה מה לתקן.</td></tr>
+  <tr><td>כפתור "הרשמה"</td><td>בדיקת הקלט, שמירת המשתמש וחזרה למסך הבית.</td></tr>
+</table>
+
+<h3>4. מסך כניסה (LoginPage)</h3>
+<p><b>תיאור:</b> כניסה עם משתמש קיים. כניסה מוצלחת מובילה למסך ההעדפות.</p>
+<p class="todo">תמונת מסך: [להוסיף]</p>
+<table>
+  <tr><th>אלמנט</th><th>תפקיד</th></tr>
+  <tr><td>תיבת טקסט "שם משתמש"</td><td>שם המשתמש שנרשם.</td></tr>
+  <tr><td>תיבת טקסט "סיסמה" (מוסתרת)</td><td>הסיסמה של המשתמש.</td></tr>
+  <tr><td>הודעת שגיאה</td><td>"יש להזין שם משתמש וסיסמה" או "שם משתמש או סיסמה שגויים".</td></tr>
+  <tr><td>כפתור "כניסה"</td><td>בדיקת הפרטים מול בסיס הנתונים ומעבר למסך ההעדפות.</td></tr>
+</table>
+
+<h3>5. מסך הוספת דירוג (AddRatingPage)</h3>
+<p><b>תיאור:</b> דירוג מסעדה. אחרי הגשה הדירוג נשמר ויש חזרה למסך הבית.</p>
+<p class="todo">תמונת מסך: [להוסיף]</p>
+<table>
+  <tr><th>אלמנט</th><th>תפקיד</th></tr>
+  <tr><td>תיבת טקסט "שם המסעדה"</td><td>2-50 תווים.</td></tr>
+  <tr><td>תיבת טקסט "מיקום"</td><td>העיר של המסעדה, 2-50 תווים.</td></tr>
+  <tr><td>3 סליידרים (Slider) + ציון</td><td>ציון 1-10 לרמת האוכל, לשירות ולמחירים (10 = משתלם מאוד). הציון הנבחר מוצג ליד כל סליידר.</td></tr>
+  <tr><td>כפתור "הגשה"</td><td>בדיקת הקלט, שמירת הדירוג (ויצירת המסעדה אם צריך) וחזרה למסך הבית.</td></tr>
+</table>
+
+<h3>6. מסך "מה חשוב לך?" (PreferencesPage) - משתמש מחובר בלבד</h3>
+<p><b>תיאור:</b> המשתמש בוחר איפה הוא רוצה לאכול וכמה חשוב לו כל פרמטר. אם משתמש לא מחובר מגיע למסך, הוא מוחזר למסך הבית.</p>
+<p class="todo">תמונת מסך: [להוסיף]</p>
+<table>
+  <tr><th>אלמנט</th><th>תפקיד</th></tr>
+  <tr><td>ברכה "שלום [שם], מה מתאים לך היום?"</td><td>מציגה את שם המשתמש המחובר.</td></tr>
+  <tr><td>תיבת טקסט "איפה תרצו לאכול?"</td><td>המיקום לחיפוש (חובה).</td></tr>
+  <tr><td>3 סליידרים</td><td>חשיבות 1-10 של רמת האוכל, שירות המסעדה ומחירי המסעדה.</td></tr>
+  <tr><td>כפתור "מצאו לי מסעדה"</td><td>מעבר למסך הראשי עם ההעדפות שנבחרו.</td></tr>
+  <tr><td>כפתור "⭐ הוספת דירוג"</td><td>מעבר למסך הוספת דירוג; אחרי ההגשה חוזרים למסך הזה.</td></tr>
+  <tr><td>כפתור "🕘 הדירוגים שלי"</td><td>מעבר למסך היסטוריית הדירוגים.</td></tr>
+  <tr><td>כפתור "התנתקות"</td><td>יציאה מהמשתמש וחזרה למסך הבית.</td></tr>
+</table>
+
+<h3>7. המסך הראשי - 10 המסעדות הכי טובות בשבילך (ResultsPage) - משתמש מחובר בלבד</h3>
+<p><b>תיאור:</b> רשימה של עד 10 מסעדות במיקום שנבחר, מסודרות מהמתאימה ביותר. לכל מסעדה מוצגים מקום ברשימה, שם, מיקום, ממוצעי אוכל / שירות / מחיר, הציון האישי ומספר הדירוגים.</p>
+<p class="todo">תמונת מסך: [להוסיף]</p>
+<table>
+  <tr><th>אלמנט</th><th>תפקיד</th></tr>
+  <tr><td>כותרת</td><td>"המסעדות הכי מתאימות לך ב[מיקום]".</td></tr>
+  <tr><td>רשימה (CollectionView)</td><td>כרטיס לכל מסעדה. הציון הגדול הוא הציון האישי שחושב לפי ההעדפות.</td></tr>
+  <tr><td>הודעה "לא נמצאו מסעדות"</td><td>מוצגת כשאין מסעדות מדורגות במיקום.</td></tr>
+  <tr><td>כפתור "חיפוש חדש"</td><td>חזרה למסך ההעדפות.</td></tr>
+  <tr><td>כפתור "התנתקות"</td><td>יציאה מהמשתמש וחזרה למסך הבית.</td></tr>
+</table>
+
+<h3>8. מסך "הדירוגים שלי" (HistoryPage) - משתמש מחובר בלבד</h3>
+<p><b>תיאור:</b> היסטוריית כל הדירוגים שהמשתמש נתן, מהחדש לישן, עם אפשרות למחוק דירוג. הרשימה נטענת מחדש בכל פעם שהמסך מופיע.</p>
+<p class="todo">תמונת מסך: [להוסיף]</p>
+<table>
+  <tr><th>אלמנט</th><th>תפקיד</th></tr>
+  <tr><td>סיכום</td><td>"דירגת X מסעדות".</td></tr>
+  <tr><td>רשימה (CollectionView)</td><td>כרטיס לכל דירוג: שם המסעדה, מיקום, ציוני אוכל / שירות / מחיר ותאריך.</td></tr>
+  <tr><td>כפתור "🗑 מחיקה" בכל כרטיס</td><td>שואל "למחוק את הדירוג?" ואם מאשרים - מוחק את הדירוג מבסיס הנתונים ומהרשימה.</td></tr>
+  <tr><td>הודעה "עוד לא דירגת אף מסעדה"</td><td>מוצגת כשאין דירוגים.</td></tr>
+  <tr><td>כפתור "⭐ הוספת דירוג מסעדה"</td><td>מעבר למסך הוספת דירוג; אחרי ההגשה חוזרים להיסטוריה המעודכנת.</td></tr>
+</table>
+
+<h3>ארכיטקטורה</h3>
+<p>האפליקציה בנויה בגישת <b>MVVM</b>, שמפרידה בין המסכים (XAML) לבין הלוגיקה:</p>
+<img src="diagrams/architecture.png" alt="ארכיטקטורת MVVM">
+<ul>
+  <li><b>View (מסכים)</b> - קבצי XAML שמתארים רק את התצוגה. כל מסך מקבל את ה-ViewModel שלו דרך Dependency Injection, ומחובר אליו ב-Data Binding. ה-code-behind מכיל רק את הבנאי.</li>
+  <li><b>ViewModel (לוגיקה)</b> - מחזיק את הנתונים שמוצגים במסך (Properties), מגיב ללחיצות (Commands), מבצע ולידציה ומנווט בין מסכים. כולם יורשים מ-<span class="ltr">BaseViewModel</span>, שמממשת <span class="ltr">INotifyPropertyChanged</span> כדי שהמסך יתעדכן כשערך משתנה.</li>
+  <li><b>Service (שירותים)</b> - <span class="ltr">DatabaseService</span> היא המחלקה היחידה שמדברת עם SQLite. <span class="ltr">AuthService</span> אחראית על הרשמה, כניסה והתנתקות. <span class="ltr">RecommendationService</span> מכילה את אלגוריתם ההמלצה.</li>
+  <li><b>Model</b> - מחלקות הנתונים: <span class="ltr">User, Restaurant, Rating</span> (טבלאות) ו-<span class="ltr">SearchCriteria, RestaurantResult</span> (נתונים לחיפוש ולתצוגה).</li>
+  <li><b>SQLite</b> - קובץ בסיס נתונים מקומי (<span class="ltr">myrestaurant.db3</span>) בתיקיית הנתונים של האפליקציה, דרך הספרייה <span class="ltr">sqlite-net-pcl</span>.</li>
+  <li><b>Shell</b> - הניווט בין המסכים מתבצע עם <span class="ltr">Shell.Current.GoToAsync</span>, ושמות כל המסלולים מרוכזים במחלקה <span class="ltr">Routes</span>.</li>
+</ul>
+
+<!-- ===================================================================== -->
+<h2>מימוש הפרויקט, צד שרת</h2>
+<p class="note">בפרויקט אין שרת Web API נפרד: לפי דרישות הפרויקט האפליקציה משתמשת בבסיס נתונים מקומי אחד מסוג SQLite, ושכבת השירותים (<span class="ltr">Service</span>) ממלאת את תפקיד ה"שרת". לכן הסעיף "ממשק (API) של שירות הרשת בשרת" לא רלוונטי, ובמקומו מתוארות הפעולות של <span class="ltr">DatabaseService</span>.</p>
+
+<h3>בסיס הנתונים - תרשים ERD</h3>
+<img src="diagrams/erd.png" alt="ERD">
+<table>
+  <tr><th>טבלה</th><th>תיאור</th></tr>
+  <tr><td class="ltr">Users</td><td>המשתמשים הרשומים. שם המשתמש ייחודי (UQ). הסיסמה נשמרת כ-Hash מסוג SHA-256 עם Salt אקראי, ואף פעם לא כטקסט רגיל.</td></tr>
+  <tr><td class="ltr">Restaurants</td><td>המסעדות. מסעדה מזוהה לפי שם + מיקום, כך ששתי מסעדות עם אותו שם בערים שונות הן מסעדות שונות.</td></tr>
+  <tr><td class="ltr">Ratings</td><td>הדירוגים. כל דירוג מקושר למסעדה (<span class="ltr">RestaurantId</span>) ולמשתמש שדירג (<span class="ltr">UserId</span>, ריק אם אורח דירג).</td></tr>
+</table>
+
+<h3>שאילתות SQL בפרויקט</h3>
+<table>
+  <tr><th>פעולה</th><th>איפה</th><th>שאילתה</th></tr>
+  <tr><td>SELECT</td><td>כניסה / הרשמה</td><td><code>SELECT * FROM Users WHERE lower(Username) = lower(?) LIMIT 1</code></td></tr>
+  <tr><td>INSERT</td><td>הרשמה</td><td><code>INSERT INTO Users ...</code> (דרך <code>InsertAsync</code>)</td></tr>
+  <tr><td>SELECT</td><td>הוספת דירוג</td><td><code>SELECT * FROM Restaurants WHERE lower(Name) = lower(?) AND lower(Location) = lower(?)</code></td></tr>
+  <tr><td>INSERT</td><td>הוספת דירוג</td><td><code>INSERT INTO Restaurants ...</code> ו-<code>INSERT INTO Ratings ...</code></td></tr>
+  <tr><td>SELECT + JOIN</td><td>הדירוגים שלי</td><td><code>SELECT ... FROM Ratings t JOIN Restaurants r ON r.Id = t.RestaurantId WHERE t.UserId = ? ORDER BY t.CreatedAt DESC</code></td></tr>
+  <tr><td>DELETE</td><td>הדירוגים שלי</td><td><code>DELETE FROM Ratings WHERE Id = ? AND UserId = ?</code> (הבדיקה של UserId מבטיחה שמשתמש מוחק רק דירוגים שלו)</td></tr>
+  <tr><td>SELECT + JOIN + AVG + GROUP BY</td><td>חיפוש</td><td>ממוצעי הדירוגים לכל מסעדה במיקום (ראו "אלגוריתמים נבחרים")</td></tr>
+</table>
+
+<h3>תרשים UML של מודל הנתונים</h3>
+<img src="diagrams/uml-model-services.png" alt="UML מודל ושירותים">
+<ul>
+  <li><b class="ltr">User</b> - משתמש: מזהה, שם משתמש, Hash של הסיסמה, Salt, תפקיד ותאריך יצירה.</li>
+  <li><b class="ltr">Restaurant</b> - מסעדה: מזהה, שם, מיקום ותאריך יצירה.</li>
+  <li><b class="ltr">Rating</b> - דירוג: מזהה, מסעדה, משתמש (אופציונלי), ציוני אוכל / שירות / מחיר. הקבועים <span class="ltr">MinScore</span> ו-<span class="ltr">MaxScore</span> מגדירים את הטווח 1-10.</li>
+  <li><b class="ltr">SearchCriteria</b> - ההעדפות של המשתמש לחיפוש. עוברת ממסך ההעדפות למסך התוצאות.</li>
+  <li><b class="ltr">RatingHistoryItem</b> - שורה במסך "הדירוגים שלי": מזהה הדירוג, שם המסעדה, מיקום, הציונים והתאריך. מתמלאת ישירות משאילתת JOIN.</li>
+  <li><b class="ltr">RestaurantResult</b> - שורה ברשימת התוצאות. שבעת השדות הראשונים מתמלאים ישירות מתוצאת שאילתת ה-SQL, ו-<span class="ltr">Score</span> ו-<span class="ltr">Rank</span> מחושבים באלגוריתם.</li>
+</ul>
+
+<h3>אלגוריתמים נבחרים - בחירת 10 המסעדות הכי מתאימות</h3>
+<p>זה הלב של האפליקציה. במקום ציון ממוצע אחד לכל מסעדה, כל משתמש מקבל ציון <b>אישי</b> לפי מה שחשוב לו עכשיו:</p>
+<ol>
+  <li>שאילתת SQL אחת מחשבת לכל מסעדה במיקום המבוקש את ממוצע האוכל, השירות והמחיר ואת מספר הדירוגים (<span class="ltr">JOIN + AVG + GROUP BY</span>). החיפוש לפי מיקום חלקי (<span class="ltr">LIKE</span>), כך ש"תל" מוצא גם "תל אביב".</li>
+  <li>לכל מסעדה מחושב <b>ממוצע משוקלל</b>, כשהמשקלים הם החשיבות (1-10) שהמשתמש בחר:
+    <pre>score = (wFood·avgFood + wService·avgService + wPrice·avgPrice) / (wFood + wService + wPrice)</pre>
+    לדוגמה, משתמש שבחר אוכל=10, שירות=2, מחיר=2 יקבל בראש הרשימה מסעדה עם אוכל מצוין גם אם היא יקרה, ומשתמש שבחר מחיר=10 יקבל קודם את המסעדות המשתלמות.
+    הציון תמיד בין 1 ל-10, ואין חלוקה ב-0 כי כל משקל הוא לפחות 1.</li>
+  <li>מיון מהציון הגבוה לנמוך. בתיקו - מסעדה עם יותר דירוגים קודמת, כי הממוצע שלה אמין יותר.</li>
+  <li>לקיחת 10 הראשונות ומספור 1-10.</li>
+</ol>
+<p>קוד: <span class="ltr">Myrestaurant/Service/RecommendationService.cs</span></p>
+<pre>public async Task&lt;List&lt;RestaurantResult&gt;&gt; GetTopRestaurantsAsync(SearchCriteria criteria)
+{
+    var restaurants = await _database.GetRestaurantAveragesAsync(criteria.Location);
+
+    double wFood = criteria.FoodImportance;
+    double wService = criteria.ServiceImportance;
+    double wPrice = criteria.PriceImportance;
+    double totalWeight = wFood + wService + wPrice; // always &gt;= 3, weights are 1-10
+
+    foreach (var r in restaurants)
+    {
+        r.Score = (wFood * r.AvgFood + wService * r.AvgService + wPrice * r.AvgPrice)
+                  / totalWeight;
+    }
+
+    var top = restaurants
+        .OrderByDescending(r =&gt; r.Score)
+        .ThenByDescending(r =&gt; r.RatingsCount)
+        .Take(TopCount)
+        .ToList();
+
+    for (int i = 0; i &lt; top.Count; i++)
+        top[i].Rank = i + 1;
+
+    return top;
+}</pre>
+<p>שאילתת הממוצעים (<span class="ltr">Myrestaurant/Service/DatabaseService.cs</span>):</p>
+<pre>SELECT r.Id, r.Name, r.Location,
+       AVG(t.Food)    AS AvgFood,
+       AVG(t.Service) AS AvgService,
+       AVG(t.Price)   AS AvgPrice,
+       COUNT(t.Id)    AS RatingsCount
+FROM Restaurants r
+JOIN Ratings t ON t.RestaurantId = r.Id
+WHERE lower(r.Location) LIKE '%' || lower(?) || '%'
+GROUP BY r.Id, r.Name, r.Location</pre>
+
+<h3>אבטחת סיסמאות</h3>
+<p>הסיסמה לא נשמרת בבסיס הנתונים. בהרשמה נוצר Salt אקראי של 16 בתים, ונשמר רק ה-Hash של Salt + סיסמה (SHA-256). בכניסה מחושב שוב ה-Hash עם ה-Salt של המשתמש ומושווה לזה השמור (<span class="ltr">Myrestaurant/Service/AuthService.cs</span>).</p>
+<pre>private static string HashPassword(string password, string salt)
+{
+    byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(salt + password));
+    return Convert.ToBase64String(bytes);
+}</pre>
+
+<!-- ===================================================================== -->
+<h2>מימוש הפרויקט, צד לקוח</h2>
+
+<h3>תרשים UML</h3>
+<img src="diagrams/uml-viewmodels.png" alt="UML ViewModels">
+
+<h3>המחלקות בשכבת המודל (Models)</h3>
+<p>מחלקות המודל משמשות גם כטבלאות בבסיס הנתונים (באמצעות Attributes של sqlite-net כמו <span class="ltr">[Table], [PrimaryKey], [AutoIncrement], [Unique], [Indexed]</span>). מכיוון שאין שרת נפרד, אין הבדל בין מחלקות מודל "בצד שרת" ל"צד לקוח" - אותן מחלקות משמשות את שתי השכבות. ראו את תרשים ה-UML של מודל הנתונים למעלה.</p>
+
+<h3>המחלקות בשכבת השירותים (Services)</h3>
+<table>
+  <tr><th>מחלקה</th><th>פעולות עיקריות</th></tr>
+  <tr><td class="ltr">DatabaseService</td><td>פותחת את החיבור ל-SQLite ויוצרת את הטבלאות בשימוש הראשון (פעם אחת בלבד, מוגן ב-<span class="ltr">SemaphoreSlim</span>). מוסיפה נתוני דוגמה של 18 מסעדות בפעם הראשונה. מספקת את כל פעולות ה-SELECT וה-INSERT.</td></tr>
+  <tr><td class="ltr">AuthService</td><td><span class="ltr">RegisterAsync</span> (בודקת שהשם פנוי ושומרת Hash), <span class="ltr">LoginAsync</span>, <span class="ltr">Logout</span>. שומרת את המשתמש המחובר ב-<span class="ltr">CurrentUser</span>, ו-<span class="ltr">IsLoggedIn</span> משמשת לבדיקת הרשאה למסכים של משתמש מחובר.</td></tr>
+  <tr><td class="ltr">RecommendationService</td><td><span class="ltr">GetTopRestaurantsAsync</span> - אלגוריתם ההמלצה שתואר למעלה.</td></tr>
+</table>
+<p>כל השירותים רשומים ב-<span class="ltr">MauiProgram.cs</span> כ-Singleton (מופע אחד לכל האפליקציה), וה-ViewModels והמסכים כ-Transient (מופע חדש בכל פתיחת מסך).</p>
+
+<h3>המחלקות בשכבת ה-ViewModels</h3>
+<p><b class="ltr">BaseViewModel</b> - מחלקת בסיס אבסטרקטית שמממשת <span class="ltr">INotifyPropertyChanged</span>. הפעולה <span class="ltr">SetProperty</span> מעדכנת שדה ומודיעה למסך רק אם הערך באמת השתנה. מכילה גם את <span class="ltr">IsBusy</span> (להצגת סמן טעינה ולמניעת לחיצה כפולה) ואת <span class="ltr">ErrorMessage / HasError</span> (להצגת שגיאות ולידציה).</p>
+<pre>protected bool SetProperty&lt;T&gt;(ref T field, T value, [CallerMemberName] string? propertyName = null)
+{
+    if (EqualityComparer&lt;T&gt;.Default.Equals(field, value))
+        return false;
+
+    field = value;
+    OnPropertyChanged(propertyName);
+    return true;
+}</pre>
+
+<p><b class="ltr">RegisterViewModel</b> - ולידציה לפני גישה לבסיס הנתונים: אורך שם המשתמש, תווים מותרים (Regex), ואורך ומורכבות הסיסמה. רק אם הכל תקין נקראת <span class="ltr">AuthService.RegisterAsync</span>.</p>
+<pre>private string? Validate()
+{
+    string username = Username.Trim();
+
+    if (username.Length &lt; MinUsernameLength || username.Length &gt; MaxUsernameLength)
+        return $"שם המשתמש צריך להכיל {MinUsernameLength}-{MaxUsernameLength} תווים";
+
+    if (!UsernameRegex().IsMatch(username))
+        return "שם המשתמש יכול להכיל רק אותיות, ספרות ו-_";
+
+    if (Password.Length &lt; MinPasswordLength)
+        return $"הסיסמה צריכה להכיל לפחות {MinPasswordLength} תווים";
+
+    if (!Password.Any(char.IsLetter) || !Password.Any(char.IsDigit))
+        return "הסיסמה צריכה להכיל לפחות אות אחת וספרה אחת";
+
+    return null;
+}</pre>
+
+<p><b class="ltr">PreferencesViewModel</b> - בודקת שהמשתמש מחובר כשהמסך מופיע (אחרת חוזרת למסך הבית), ומעבירה את ההעדפות למסך התוצאות כפרמטר ניווט:</p>
+<pre>await Shell.Current.GoToAsync(Routes.Results,
+    new ShellNavigationQueryParameters { { ResultsViewModel.CriteriaKey, criteria } });</pre>
+
+<p><b class="ltr">HistoryViewModel</b> - טוענת את הדירוגים של המשתמש המחובר בכל פעם שהמסך מופיע. כפתור המחיקה בכל כרטיס קשור ל-<span class="ltr">DeleteCommand</span> של ה-ViewModel (דרך <span class="ltr">RelativeSource</span>), ומקבל את הפריט כ-<span class="ltr">CommandParameter</span>:</p>
+<pre>Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, Path=DeleteCommand}"
+CommandParameter="{Binding .}"</pre>
+
+<p><b class="ltr">ResultsViewModel</b> - מממשת <span class="ltr">IQueryAttributable</span>, כך ש-Shell מעביר לה את ההעדפות ב-<span class="ltr">ApplyQueryAttributes</span>. היא קוראת ל-<span class="ltr">RecommendationService</span> וממלאת <span class="ltr">ObservableCollection</span> שהרשימה במסך קשורה אליו.</p>
+
+<h3>המחלקות בשכבת ה-Views</h3>
+<p>כל מסך הוא קובץ XAML שמשתמש ב-<span class="ltr">x:DataType</span> (Compiled Bindings) ומחובר ל-ViewModel שלו. כל המסכים מוגדרים מימין לשמאל (<span class="ltr">FlowDirection="RightToLeft"</span>), והעיצוב משותף דרך Styles ב-<span class="ltr">App.xaml</span> (<span class="ltr">PageTitle, Card, BigButton, ErrorLabel</span> ועוד). לדוגמה, תיבת סיסמה ושגיאה במסך ההרשמה:</p>
+<pre>&lt;Entry Text="{Binding Password}"
+       Placeholder="לפחות 6 תווים, אות וספרה"
+       IsPassword="True"
+       ReturnCommand="{Binding SubmitCommand}" /&gt;
+
+&lt;Label Text="{Binding ErrorMessage}"
+       Style="{StaticResource ErrorLabel}"
+       IsVisible="{Binding HasError}" /&gt;</pre>
+
+<!-- ===================================================================== -->
+<h2>מדריך למשתמש (התקנה)</h2>
+<h3>מתאים למכשירים מגרסה</h3>
+<p>Windows 10 (גרסה 1809) ומעלה, Android 5.0 (API 21) ומעלה. הפרויקט נבנה עם ‎.NET 10 ו-.NET MAUI.</p>
+<p class="todo">[לרשום על אילו מכשירים / אמולטורים נבדק הפרויקט]</p>
+<h3>הוראות התקנה</h3>
+<ol>
+  <li>להתקין Visual Studio 2026 עם ה-Workload ‏".NET Multi-platform App UI development".</li>
+  <li>להוריד את הקוד מ-GitHub: <span class="ltr">https://github.com/GalSasson6/SH_project</span></li>
+  <li>לפתוח את הקובץ <span class="ltr">Myrestaurant.slnx</span>.</li>
+  <li>לבחור יעד הרצה (Windows Machine או אמולטור Android) וללחוץ על Run. חבילות ה-NuGet (‏<span class="ltr">sqlite-net-pcl</span>, ‏<span class="ltr">SQLitePCLRaw.bundle_green</span>) יורדות אוטומטית.</li>
+  <li>אין צורך ליצור בסיס נתונים ידנית: בהרצה הראשונה האפליקציה יוצרת את הקובץ <span class="ltr">myrestaurant.db3</span> ואת שלוש הטבלאות, ומוסיפה 18 מסעדות לדוגמה עם דירוגים.</li>
+</ol>
+<h3>אופן פעולה</h3>
+<ol>
+  <li>במסך הפתיחה ללחוץ "בואו נתחיל".</li>
+  <li>במסך הבית ללחוץ "הרשמה לאתר", לבחור שם משתמש וסיסמה (לפחות 6 תווים עם אות וספרה) וללחוץ "הרשמה".</li>
+  <li>ללחוץ "כניסה עם משתמש קיים" ולהתחבר עם הפרטים שנבחרו.</li>
+  <li>להזין מיקום - לנתוני הדוגמה: תל אביב, ירושלים, חיפה, אילת, רומא או פריז - לבחור את החשיבות של אוכל, שירות ומחיר וללחוץ "מצאו לי מסעדה".</li>
+  <li>אפשר להוסיף דירוג למסעדה (חדשה או קיימת) ממסך הבית, גם בלי להתחבר, או מהאזור האישי אחרי כניסה (אז הדירוג נשמר על שם המשתמש).</li>
+  <li>אחרי כניסה, "🕘 הדירוגים שלי" מציג את כל הדירוגים שנתת ומאפשר למחוק דירוג.</li>
+</ol>
+
+<!-- ===================================================================== -->
+<h2>נספחים</h2>
+<h3>טכנולוגיות</h3>
+<ul>
+  <li><b>‎.NET MAUI (‎.NET 10)</b> - פיתוח אפליקציה אחת שרצה על Windows, Android, iOS ו-Mac.</li>
+  <li><b>XAML</b> - תיאור המסכים.</li>
+  <li><b>SQLite + sqlite-net-pcl</b> - בסיס נתונים מקומי בקובץ אחד, וספרייה שממפה מחלקות C# לטבלאות.</li>
+  <li><b>MVVM</b> - הפרדה בין התצוגה ללוגיקה, עם Data Binding, Commands ו-<span class="ltr">INotifyPropertyChanged</span>.</li>
+  <li><b>Dependency Injection</b> - יצירת השירותים, ה-ViewModels והמסכים ב-<span class="ltr">MauiProgram.cs</span>.</li>
+  <li><b>Shell Navigation</b> - ניווט בין מסכים לפי שמות מסלולים, כולל העברת פרמטרים.</li>
+  <li><b>SHA-256 + Salt</b> - שמירה מאובטחת של סיסמאות.</li>
+</ul>
+<h3>מבנה התיקיות בקוד</h3>
+<pre>Myrestaurant/
+├── Model/        User, Restaurant, Rating, SearchCriteria, RestaurantResult, RatingHistoryItem
+├── Service/      DatabaseService, AuthService, RecommendationService
+├── ViewModel/    BaseViewModel + ViewModel לכל מסך
+├── View/         מסכי XAML (WelcomePage, HomePage, RegisterPage, LoginPage,
+│                 AddRatingPage, PreferencesPage, ResultsPage, HistoryPage)
+├── Routes.cs     שמות מסלולי הניווט
+├── AppShell.xaml ניווט
+├── App.xaml      עיצוב משותף (Styles)
+└── MauiProgram.cs  רישום השירותים (Dependency Injection)</pre>
+
+</body>
+</html>

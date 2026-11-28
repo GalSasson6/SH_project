@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<!--
+  Source of every diagram in the project book.
+  Open it in a browser with #<name> (e.g. diagrams.html#screen-flow) to see one diagram.
+  render.ps1 turns each one into a PNG.
+-->
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<title>Myrestaurant diagrams</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  svg { display: block; font-family: Arial, "Segoe UI", sans-serif; }
+  .t { font-size: 15px; fill: #1f2328; }
+  .title { font-size: 22px; font-weight: bold; fill: #7B241C; }
+  .small { font-size: 12px; fill: #57606a; }
+  .lbl { font-size: 13px; fill: #7B241C; font-weight: bold;
+         paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+  .code { font-family: Consolas, "Courier New", monospace; font-size: 13px; fill: #1f2328; }
+  .ctitle { font-family: Consolas, "Courier New", monospace; font-size: 14px; font-weight: bold; fill: #fff; }
+</style>
+</head>
+<body>
+<div id="out"></div>
+<script>
+// ---------------------------------------------------------------------------
+// Node kinds and their colours
+// ---------------------------------------------------------------------------
+const KIND = {
+  screen:   { fill: '#FDEDEC', stroke: '#C0392B' },
+  screenIn: { fill: '#E8F6F3', stroke: '#117A65' },   // screens for logged-in users
+  start:    { fill: '#D5F5E3', stroke: '#1E8449' },
+  process:  { fill: '#FFFFFF', stroke: '#566573' },
+  db:       { fill: '#EBF5FB', stroke: '#2471A3' },
+  decision: { fill: '#FEF9E7', stroke: '#B7950B' },
+  error:    { fill: '#FDEDEC', stroke: '#C62828' },
+  layer:    { fill: '#F8F9F9', stroke: '#909497' },
+  class:    { fill: '#FFFFFF', stroke: '#7B241C', head: '#C0392B' },
+  iface:    { fill: '#FFFFFF', stroke: '#2471A3', head: '#2471A3' },
+};
+
+// ---------------------------------------------------------------------------
+// Diagrams
+//   node: { id, x, y, w, h?, kind, text: [lines], dir?: 'rtl'|'ltr', members?: [..] }
+//   edge: { a: 'id.side', b: 'id.side', label?, lx?, ly?, route?: 'vhv'|'hvh', mid?, via?, head? , dash? }
+//   side = top|bottom|left|right, optionally with offset: 'home.left+20'
+// ---------------------------------------------------------------------------
+const D = {};
+
+// 1. Screen flow diagram ------------------------------------------------------
+D['screen-flow'] = {
+  w: 1120, h: 820, title: 'תרשים זרימת מסכים - Myrestaurant',
+  nodes: [
+    { id: 'welcome', x: 450, y: 70,  w: 220, h: 64, kind: 'screen', text: ['מסך פתיחה', 'Welcome'] },
+    { id: 'home',    x: 450, y: 200, w: 220, h: 64, kind: 'screen', text: ['מסך הבית', '3 אפשרויות'] },
+    { id: 'reg',     x: 90,  y: 350, w: 220, h: 64, kind: 'screen', text: ['הרשמה', 'שם משתמש + סיסמה'] },
+    { id: 'login',   x: 450, y: 350, w: 220, h: 64, kind: 'screen', text: ['כניסה', 'שם משתמש + סיסמה'] },
+    { id: 'add',     x: 810, y: 350, w: 220, h: 80, kind: 'screen', text: ['הוספת דירוג', 'שם מסעדה, מיקום,', 'אוכל / שירות / מחיר'] },
+    { id: 'pref',    x: 450, y: 510, w: 220, h: 80, kind: 'screenIn', text: ['מה חשוב לך?', 'מיקום + חשיבות 1-10', 'אוכל / שירות / מחיר'] },
+    { id: 'res',     x: 450, y: 670, w: 220, h: 64, kind: 'screenIn', text: ['המסך הראשי', '10 המסעדות הכי מתאימות'] },
+    { id: 'hist',    x: 850, y: 510, w: 220, h: 80, kind: 'screenIn', text: ['הדירוגים שלי', 'היסטוריה + מחיקת דירוג'] },
+  ],
+  edges: [
+    { a: 'welcome.bottom', b: 'home.top', label: 'בואו נתחיל' },
+    { a: 'home.left', b: 'reg.top', via: [[200, 232]], label: 'הרשמה לאתר', lx: 300, ly: 222 },
+    { a: 'home.bottom', b: 'login.top', label: 'כניסה עם משתמש קיים' },
+    { a: 'home.right', b: 'add.top', via: [[920, 232]], label: 'הוספת דירוג', lx: 820, ly: 222 },
+    { a: 'reg.left', b: 'home.left-22', via: [[50, 382], [50, 210]], label: 'הגשה (הצליחה)', lx: 50, ly: 300, dash: true },
+    { a: 'add.right', b: 'home.right-22', via: [[1070, 390], [1070, 210]], label: 'הגשה', lx: 1070, ly: 300, dash: true },
+    { a: 'login.bottom', b: 'pref.top', label: 'כניסה הצליחה' },
+    { a: 'pref.bottom', b: 'res.top', label: 'מצאו לי מסעדה' },
+    { a: 'res.right', b: 'pref.right+25', via: [[770, 702], [770, 575]], label: 'חיפוש חדש', lx: 770, ly: 640, dash: true },
+    { a: 'pref.right-20', b: 'hist.left-20', label: 'הדירוגים שלי' },
+    { a: 'pref.top+80', b: 'add.bottom', via: [[640, 470], [920, 470]], label: 'הוספת דירוג (וחזרה)', lx: 800, ly: 470 },
+    { a: 'res.left', b: 'home.bottom-60', via: [[370, 702], [370, 245], [500, 245]], label: 'התנתקות', lx: 370, ly: 600, dash: true },
+  ],
+  legend: [
+    { kind: 'screen', text: 'מסך פתוח לכולם (אורח)' },
+    { kind: 'screenIn', text: 'מסך למשתמש מחובר בלבד' },
+    { line: true, text: 'חזרה למסך קודם' },
+  ],
+};
+
+// 2. Flowchart - registration -------------------------------------------------
+D['flow-register'] = {
+  w: 900, h: 900, title: 'תרשים זרימה - הרשמה',
+  nodes: [
+    { id: 's',   x: 230, y: 70,  w: 240, h: 50, kind: 'start', text: ['לחיצה על "הרשמה לאתר"'] },
+    { id: 'in',  x: 230, y: 160, w: 240, h: 56, kind: 'process', text: ['הזנת שם משתמש וסיסמה', 'ולחיצה על "הרשמה"'] },
+    { id: 'v',   x: 250, y: 260, w: 200, h: 100, kind: 'decision', text: ['הקלט תקין?'] },
+    { id: 'e1',  x: 570, y: 270, w: 270, h: 80, kind: 'error', text: ['הצגת שגיאה אדומה:', 'שם משתמש: 3-20 תווים', 'סיסמה: לפחות 6 תווים, אות וספרה'] },
+    { id: 'sel', x: 210, y: 395, w: 280, h: 60, kind: 'db', text: ['SELECT * FROM Users', 'WHERE lower(Username) = lower(?)'] },
+    { id: 'q',   x: 250, y: 490, w: 200, h: 100, kind: 'decision', text: ['שם המשתמש', 'כבר קיים?'] },
+    { id: 'e2',  x: 570, y: 515, w: 270, h: 50, kind: 'error', text: ['"שם המשתמש כבר תפוס"'] },
+    { id: 'ins', x: 210, y: 625, w: 280, h: 70, kind: 'db', text: ['יצירת Salt + Hash (SHA-256)', 'INSERT INTO Users'] },
+    { id: 'ok',  x: 230, y: 730, w: 240, h: 50, kind: 'process', text: ['הודעה "נרשמת בהצלחה!"'] },
+    { id: 'end', x: 230, y: 815, w: 240, h: 50, kind: 'start', text: ['חזרה למסך הבית'] },
+  ],
+  edges: [
+    { a: 's.bottom', b: 'in.top' },
+    { a: 'in.bottom', b: 'v.top' },
+    { a: 'v.right', b: 'e1.left', label: 'לא' },
+    { a: 'e1.top', b: 'in.right', via: [[705, 188]] },
+    { a: 'v.bottom', b: 'sel.top', label: 'כן' },
+    { a: 'sel.bottom', b: 'q.top' },
+    { a: 'q.right', b: 'e2.left', label: 'כן' },
+    { a: 'e2.right', b: 'in.right+14', via: [[870, 540], [870, 202]] },
+    { a: 'q.bottom', b: 'ins.top', label: 'לא' },
+    { a: 'ins.bottom', b: 'ok.top' },
+    { a: 'ok.bottom', b: 'end.top' },
+  ],
+};
+
+// 3. Flowchart - login ---------------------------------------------------------
+D['flow-login'] = {
+  w: 900, h: 800, title: 'תרשים זרימה - כניסה',
+  nodes: [
+    { id: 's',   x: 230, y: 70,  w: 240, h: 50, kind: 'start', text: ['לחיצה על "כניסה עם משתמש קיים"'] },
+    { id: 'in',  x: 230, y: 160, w: 240, h: 56, kind: 'process', text: ['הזנת שם משתמש וסיסמה', 'ולחיצה על "כניסה"'] },
+    { id: 'v',   x: 250, y: 260, w: 200, h: 100, kind: 'decision', text: ['שני השדות', 'מלאים?'] },
+    { id: 'e1',  x: 570, y: 280, w: 270, h: 60, kind: 'error', text: ['"יש להזין שם משתמש וסיסמה"'] },
+    { id: 'sel', x: 210, y: 400, w: 280, h: 60, kind: 'db', text: ['SELECT המשתמש לפי שם', 'וחישוב Hash של הסיסמה'] },
+    { id: 'q',   x: 250, y: 500, w: 200, h: 100, kind: 'decision', text: ['קיים והסיסמה', 'תואמת?'] },
+    { id: 'e2',  x: 570, y: 520, w: 270, h: 60, kind: 'error', text: ['"שם משתמש או סיסמה שגויים"'] },
+    { id: 'cur', x: 230, y: 640, w: 240, h: 50, kind: 'process', text: ['שמירת CurrentUser (מחובר)'] },
+    { id: 'end', x: 230, y: 725, w: 240, h: 50, kind: 'start', text: ['מעבר למסך "מה חשוב לך?"'] },
+  ],
+  edges: [
+    { a: 's.bottom', b: 'in.top' },
+    { a: 'in.bottom', b: 'v.top' },
+    { a: 'v.right', b: 'e1.left', label: 'לא' },
+    { a: 'e1.top', b: 'in.right', via: [[705, 188]] },
+    { a: 'v.bottom', b: 'sel.top', label: 'כן' },
+    { a: 'sel.bottom', b: 'q.top' },
+    { a: 'q.right', b: 'e2.left', label: 'לא' },
+    { a: 'e2.right', b: 'in.right+14', via: [[870, 550], [870, 202]] },
+    { a: 'q.bottom', b: 'cur.top', label: 'כן' },
+    { a: 'cur.bottom', b: 'end.top' },
+  ],
+};
+
+// 4. Flowchart - add a rating -------------------------------------------------
+D['flow-add-rating'] = {
+  w: 900, h: 900, title: 'תרשים זרימה - הוספת דירוג מסעדה',
+  nodes: [
+    { id: 's',   x: 230, y: 70,  w: 240, h: 50, kind: 'start', text: ['לחיצה על "הוספת דירוג מסעדה"'] },
+    { id: 'in',  x: 210, y: 160, w: 280, h: 70, kind: 'process', text: ['הזנת שם מסעדה ומיקום', 'בחירת ציון 1-10 לאוכל, שירות, מחיר', 'ולחיצה על "הגשה"'] },
+    { id: 'v',   x: 250, y: 275, w: 200, h: 100, kind: 'decision', text: ['שם ומיקום', 'באורך 2-50?'] },
+    { id: 'e1',  x: 570, y: 295, w: 270, h: 60, kind: 'error', text: ['הצגת שגיאת ולידציה'] },
+    { id: 'q',   x: 250, y: 415, w: 200, h: 100, kind: 'decision', text: ['המסעדה כבר', 'קיימת? (שם+מיקום)'] },
+    { id: 'newr',x: 570, y: 435, w: 270, h: 60, kind: 'db', text: ['INSERT INTO Restaurants'] },
+    { id: 'ins', x: 210, y: 570, w: 280, h: 70, kind: 'db', text: ['INSERT INTO Ratings', '(RestaurantId, UserId, Food,', 'Service, Price)'] },
+    { id: 'ok',  x: 230, y: 685, w: 240, h: 50, kind: 'process', text: ['הודעה "תודה! הדירוג נשמר"'] },
+    { id: 'end', x: 230, y: 780, w: 240, h: 50, kind: 'start', text: ['חזרה למסך הבית'] },
+  ],
+  edges: [
+    { a: 's.bottom', b: 'in.top' },
+    { a: 'in.bottom', b: 'v.top' },
+    { a: 'v.right', b: 'e1.left', label: 'לא' },
+    { a: 'e1.top', b: 'in.right', via: [[705, 195]] },
+    { a: 'v.bottom', b: 'q.top', label: 'כן' },
+    { a: 'q.right', b: 'newr.left', label: 'לא' },
+    { a: 'newr.bottom', b: 'ins.right', via: [[705, 605]] },
+    { a: 'q.bottom', b: 'ins.top', label: 'כן' },
+    { a: 'ins.bottom', b: 'ok.top' },
+    { a: 'ok.bottom', b: 'end.top' },
+  ],
+};
+
+// 5. Flowchart - recommendation algorithm -----------------------------------
+D['flow-recommendation'] = {
+  w: 960, h: 1000, title: 'תרשים זרימה - חיפוש 10 המסעדות הכי מתאימות',
+  nodes: [
+    { id: 's',   x: 240, y: 70,  w: 280, h: 56, kind: 'start', text: ['משתמש מחובר בוחר מיקום וחשיבות', 'ולוחץ "מצאו לי מסעדה"'] },
+    { id: 'v',   x: 280, y: 165, w: 200, h: 100, kind: 'decision', text: ['הוזן מיקום?'] },
+    { id: 'e1',  x: 620, y: 185, w: 280, h: 60, kind: 'error', text: ['"יש להזין מיקום"'] },
+    { id: 'sql', x: 200, y: 300, w: 360, h: 115, kind: 'db', dir: 'ltr', text: ['SELECT AVG(Food), AVG(Service),', 'AVG(Price), COUNT(*)', 'FROM Restaurants JOIN Ratings', 'WHERE Location LIKE ? GROUP BY r.Id'] },
+    { id: 'loop',x: 200, y: 440, w: 360, h: 90, kind: 'process', text: ['לכל מסעדה - ציון אישי (ממוצע משוקלל):', 'סכום (ממוצע × חשיבות) של אוכל, שירות ומחיר', '÷ סכום שלוש החשיבויות'] },
+    { id: 'sort',x: 200, y: 570, w: 360, h: 56, kind: 'process', text: ['מיון מהציון הגבוה לנמוך', '(בתיקו - מי שיש לה יותר דירוגים)'] },
+    { id: 'top', x: 240, y: 665, w: 280, h: 50, kind: 'process', text: ['לקיחת 10 הראשונות + מספור 1-10'] },
+    { id: 'q',   x: 280, y: 755, w: 200, h: 100, kind: 'decision', text: ['נמצאו', 'מסעדות?'] },
+    { id: 'e2',  x: 620, y: 775, w: 280, h: 60, kind: 'error', text: ['"לא נמצאו מסעדות במיקום הזה"'] },
+    { id: 'end', x: 240, y: 895, w: 280, h: 50, kind: 'start', text: ['הצגת הרשימה במסך הראשי'] },
+  ],
+  edges: [
+    { a: 's.bottom', b: 'v.top' },
+    { a: 'v.right', b: 'e1.left', label: 'לא' },
+    { a: 'v.bottom', b: 'sql.top', label: 'כן' },
+    { a: 'sql.bottom', b: 'loop.top' },
+    { a: 'loop.bottom', b: 'sort.top' },
+    { a: 'sort.bottom', b: 'top.top' },
+    { a: 'top.bottom', b: 'q.top' },
+    { a: 'q.right', b: 'e2.left', label: 'לא' },
+    { a: 'q.bottom', b: 'end.top', label: 'כן' },
+  ],
+};
+
+// 6. ERD ------------------------------------------------------------------------
+D['erd'] = {
+  w: 1200, h: 420, title: 'תרשים ERD - בסיס הנתונים (SQLite)',
+  nodes: [
+    { id: 'u', x: 30,  y: 90, w: 280, h: 200, kind: 'class', text: ['Users'],
+      members: ['PK  Id : INTEGER', 'UQ  Username : TEXT', '    PasswordHash : TEXT', '    Salt : TEXT', '    Role : TEXT', '    CreatedAt : DATETIME'] },
+    { id: 'r', x: 450, y: 90, w: 300, h: 200, kind: 'class', text: ['Ratings'],
+      members: ['PK  Id : INTEGER', 'FK  RestaurantId : INTEGER', 'FK  UserId : INTEGER (NULL)', '    Food : INTEGER (1-10)', '    Service : INTEGER (1-10)', '    Price : INTEGER (1-10)', '    CreatedAt : DATETIME'] },
+    { id: 'x', x: 890, y: 90, w: 280, h: 200, kind: 'class', text: ['Restaurants'],
+      members: ['PK  Id : INTEGER', '    Name : TEXT', '    Location : TEXT (Indexed)', '    CreatedAt : DATETIME'] },
+  ],
+  edges: [
+    { a: 'u.right', b: 'r.left', head: false, label: 'מדרג', ends: ['1', 'N'] },
+    { a: 'x.left', b: 'r.right', head: false, label: 'מקבלת', ends: ['1', 'N'] },
+  ],
+  notes: [
+    { x: 600, y: 335, text: 'משתמש אחד (Users) יכול לתת הרבה דירוגים, ומסעדה אחת (Restaurants) יכולה לקבל הרבה דירוגים - קשרי 1:N.' },
+    { x: 600, y: 365, text: 'Ratings היא טבלת הקשר. UserId ריק (NULL) כאשר אורח הוסיף את הדירוג.' },
+  ],
+};
+
+// 7. MVVM architecture --------------------------------------------------------
+D['architecture'] = {
+  w: 1200, h: 640, title: 'ארכיטקטורת MVVM - Myrestaurant',
+  nodes: [
+    { id: 'vl', x: 870, y: 80, w: 290, h: 390, kind: 'layer', text: [] },
+    { id: 'ml', x: 470, y: 80, w: 290, h: 390, kind: 'layer', text: [] },
+    { id: 'sl', x: 70,  y: 80, w: 290, h: 270, kind: 'layer', text: [] },
+    { id: 'views', x: 890, y: 130, w: 250, h: 320, kind: 'screen', dir: 'ltr', text: ['WelcomePage', 'HomePage', 'RegisterPage', 'LoginPage', 'AddRatingPage', 'PreferencesPage', 'ResultsPage', '', '(XAML + code-behind קצר)'] },
+    { id: 'vms', x: 490, y: 130, w: 250, h: 320, kind: 'process', dir: 'ltr', text: ['BaseViewModel', 'WelcomeViewModel', 'HomeViewModel', 'RegisterViewModel', 'LoginViewModel', 'AddRatingViewModel', 'PreferencesViewModel', 'ResultsViewModel'] },
+    { id: 'svc', x: 90, y: 130, w: 250, h: 200, kind: 'process', dir: 'ltr', text: ['DatabaseService', 'AuthService', 'RecommendationService'] },
+    { id: 'db',  x: 90, y: 420, w: 250, h: 100, kind: 'db', dir: 'ltr', text: ['SQLite', 'myrestaurant.db3', 'Users · Restaurants · Ratings'] },
+    { id: 'mdl', x: 470, y: 520, w: 690, h: 80, kind: 'layer', dir: 'ltr', text: ['Model:  User · Restaurant · Rating · SearchCriteria · RestaurantResult'] },
+  ],
+  edges: [
+    { a: 'views.left-60', b: 'vms.right-60', label: 'Data Binding', both: true },
+    { a: 'views.left+40', b: 'vms.right+40', label: 'Commands (לחיצות)' },
+    { a: 'vms.left', b: 'svc.right', via: [[410, 290], [410, 230]], label: 'קריאה לפעולות', lx: 410, ly: 262 },
+    { a: 'svc.bottom', b: 'db.top', label: 'SQL (sqlite-net)', both: true },
+    { a: 'vms.bottom', b: 'mdl.top-0', head: true, dash: true },
+    { a: 'svc.right+70', b: 'mdl.left', via: [[440, 300], [440, 560]], dash: true },
+  ],
+  labels: [
+    { x: 1015, y: 108, text: 'View  (מסכים)', cls: 'title', size: 18 },
+    { x: 615,  y: 108, text: 'ViewModel  (לוגיקה)', cls: 'title', size: 18 },
+    { x: 215,  y: 108, text: 'Service  (שירותים)', cls: 'title', size: 18 },
+  ],
+  notes: [
+    { x: 600, y: 625, text: 'המסכים לא ניגשים לבסיס הנתונים ישירות: View ← ViewModel ← Service ← SQLite. ניווט בין המסכים עם Shell (AppShell + Routes).' },
+  ],
+};
+
+// 8. UML - Models & Services --------------------------------------------------
+D['uml-model-services'] = {
+  w: 1280, h: 940, title: 'תרשים UML - שכבת המודל ושכבת השירותים',
+  nodes: [
+    { id: 'user', x: 20,  y: 80, w: 240, h: 206, kind: 'class', text: ['User'],
+      members: ['+ Id : int', '+ Username : string', '+ PasswordHash : string', '+ Salt : string', '+ Role : string', '+ CreatedAt : DateTime'] },
+    { id: 'rating', x: 360, y: 80, w: 270, h: 206, kind: 'class', text: ['Rating'],
+      members: ['+ MinScore = 1 , MaxScore = 10', '+ Id : int', '+ RestaurantId : int', '+ UserId : int?', '+ Food : int', '+ Service : int', '+ Price : int', '+ CreatedAt : DateTime'] },
+    { id: 'rest', x: 730, y: 80, w: 240, h: 206, kind: 'class', text: ['Restaurant'],
+      members: ['+ Id : int', '+ Name : string', '+ Location : string', '+ CreatedAt : DateTime'] },
+    { id: 'crit', x: 1010, y: 80, w: 250, kind: 'class', text: ['SearchCriteria'],
+      members: ['+ Location : string', '+ FoodImportance : int', '+ ServiceImportance : int', '+ PriceImportance : int'] },
+    { id: 'res', x: 900, y: 330, w: 360, kind: 'class', text: ['RestaurantResult'],
+      members: ['+ Id : int', '+ Name, Location : string', '+ AvgFood, AvgService, AvgPrice : double', '+ RatingsCount : int', '+ Score : double', '+ Rank : int', '+ ScoreText, DetailsText : string'] },
+    { id: 'db', x: 20, y: 470, w: 560, kind: 'iface', text: ['DatabaseService'],
+      members: ['- _connection : SQLiteAsyncConnection', '+ GetUserByUsernameAsync(username) : Task<User?>', '+ AddUserAsync(user) : Task', '+ GetOrAddRestaurantAsync(name, location) : Task<Restaurant>', '+ AddRatingAsync(rating) : Task', '+ GetRatingsByUserAsync(userId) : Task<List<RatingHistoryItem>>', '+ DeleteRatingAsync(ratingId, userId) : Task<bool>', '+ GetRestaurantAveragesAsync(location) : Task<List<RestaurantResult>>', '- SeedSampleDataAsync(db) : Task'] },
+    { id: 'hist', x: 640, y: 330, w: 250, kind: 'class', text: ['RatingHistoryItem'],
+      members: ['+ RatingId : int', '+ RestaurantName : string', '+ Location : string', '+ Food, Service, Price : int', '+ CreatedAt : DateTime', '+ ScoresText : string', '+ DateText : string'] },
+    { id: 'auth', x: 20, y: 750, w: 560, kind: 'iface', text: ['AuthService'],
+      members: ['+ CurrentUser : User?', '+ IsLoggedIn : bool', '+ RegisterAsync(username, password) : Task<string?>', '+ LoginAsync(username, password) : Task<bool>', '+ Logout() : void', '- HashPassword(password, salt) : string'] },
+    { id: 'rec', x: 680, y: 640, w: 580, kind: 'iface', text: ['RecommendationService'],
+      members: ['+ TopCount = 10', '+ GetTopRestaurantsAsync(criteria) : Task<List<RestaurantResult>>'] },
+  ],
+  edges: [
+    { a: 'rating.left', b: 'user.right', ends: ['N', '0..1'], head: false },
+    { a: 'rating.right', b: 'rest.left', ends: ['N', '1'], head: false },
+    { a: 'auth.top', b: 'db.bottom', label: 'משתמש ב-', dash: true },
+    { a: 'rec.left', b: 'db.right+40', label: 'משתמש ב-', dash: true },
+    { a: 'rec.top+150', b: 'res.bottom', label: 'מחזיר', dash: true },
+    { a: 'db.top', b: 'rating.bottom', label: 'שומר / קורא / מוחק', dash: true, via: [[300, 420], [495, 420]] },
+    { a: 'db.right-60', b: 'hist.left', via: [[600, 523], [600, 443]], dash: true },
+  ],
+};
+
+// 9. UML - ViewModels -------------------------------------------------------------
+D['uml-viewmodels'] = {
+  w: 1300, h: 960, title: 'תרשים UML - שכבת ה-ViewModels',
+  nodes: [
+    { id: 'inpc', x: 470, y: 70, w: 360, kind: 'iface', text: ['«interface» INotifyPropertyChanged'], members: ['+ PropertyChanged : event'] },
+    { id: 'base', x: 440, y: 180, w: 420, kind: 'class', text: ['«abstract» BaseViewModel'],
+      members: ['+ IsBusy : bool', '+ IsNotBusy : bool', '+ ErrorMessage : string', '+ HasError : bool', '# SetProperty<T>(ref field, value) : bool', '# OnPropertyChanged(name) : void', '# ToScore(value) : double', '# ShowMessageAsync(title, message) : Task'] },
+    { id: 'w', x: 20,  y: 470, w: 300, kind: 'class', text: ['WelcomeViewModel'], members: ['+ StartCommand : ICommand'] },
+    { id: 'h', x: 340, y: 470, w: 300, kind: 'class', text: ['HomeViewModel'], members: ['+ RegisterCommand : ICommand', '+ LoginCommand : ICommand', '+ AddRatingCommand : ICommand'] },
+    { id: 'r', x: 660, y: 470, w: 300, kind: 'class', text: ['RegisterViewModel'], members: ['- _auth : AuthService', '+ Username, Password : string', '+ SubmitCommand : ICommand', '- Validate() : string?', '- SubmitAsync() : Task'] },
+    { id: 'l', x: 980, y: 470, w: 300, kind: 'class', text: ['LoginViewModel'], members: ['- _auth : AuthService', '+ Username, Password : string', '+ LoginCommand : ICommand', '- LoginAsync() : Task'] },
+    { id: 'a', x: 20, y: 680, w: 300, kind: 'class', text: ['AddRatingViewModel'], members: ['- _database, _auth', '+ RestaurantName, Location : string', '+ Food, Service, Price : double', '+ SubmitCommand : ICommand', '- Validate() : string?'] },
+    { id: 'p', x: 340, y: 680, w: 300, kind: 'class', text: ['PreferencesViewModel'], members: ['+ Greeting, Location : string', '+ FoodImportance : double', '+ ServiceImportance : double', '+ PriceImportance : double', '+ SearchCommand : ICommand', '+ AddRatingCommand, HistoryCommand', '+ LogoutCommand : ICommand', '+ OnAppearingAsync() : Task'] },
+    { id: 'hv', x: 980, y: 680, w: 300, kind: 'class', text: ['HistoryViewModel'], members: ['- _database, _auth', '+ Ratings : ObservableCollection', '+ IsEmpty : bool , Summary : string', '+ DeleteCommand : ICommand', '+ AddRatingCommand : ICommand', '+ OnAppearingAsync() : Task', '- DeleteAsync(item) : Task'] },
+    { id: 's', x: 660, y: 680, w: 300, kind: 'class', text: ['ResultsViewModel : IQueryAttributable'], members: ['+ Results : ObservableCollection', '+ Title : string , IsEmpty : bool', '+ NewSearchCommand : ICommand', '+ LogoutCommand : ICommand', '+ ApplyQueryAttributes(query)'] },
+  ],
+  edges: [
+    { a: 'base.top', b: 'inpc.bottom', inherit: true, dash: true },
+    { a: 'w.top', b: 'base.bottom', route: 'vhv', mid: 440, inherit: true },
+    { a: 'h.top', b: 'base.bottom', route: 'vhv', mid: 440, inherit: true },
+    { a: 'r.top', b: 'base.bottom', route: 'vhv', mid: 440, inherit: true },
+    { a: 'l.top', b: 'base.bottom', route: 'vhv', mid: 440, inherit: true },
+    { a: 'a.top', b: 'base.bottom', route: 'vhv', mid: 650, inherit: true, side: 15 },
+    { a: 'p.top', b: 'base.bottom', route: 'vhv', mid: 650, inherit: true, side: 15 },
+    { a: 's.top', b: 'base.bottom', route: 'vhv', mid: 650, inherit: true, side: 15 },
+    { a: 'hv.top', b: 'base.bottom', route: 'vhv', mid: 650, inherit: true, side: 15 },
+  ],
+};
+
+// ---------------------------------------------------------------------------
+// Renderer
+// ---------------------------------------------------------------------------
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function text(parent, x, y, str, cls, extra = {}) {
+  const t = el('text', Object.assign({ x, y, class: cls, 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, extra), parent);
+  t.textContent = str;
+  return t;
+}
+function hasHebrew(s) { return /[֐-׿]/.test(s); }
+
+function nodeHeight(n) {
+  if (n.h) return n.h;
+  if (n.kind === 'class' || n.kind === 'iface') return 34 + 20 * n.members.length + 12;
+  return 60;
+}
+
+function drawNode(svg, n) {
+  const k = KIND[n.kind];
+  const h = n.h = nodeHeight(n);
+  const g = el('g', {}, svg);
+  const cx = n.x + n.w / 2, cy = n.y + h / 2;
+
+  if (n.kind === 'class' || n.kind === 'iface') {
+    el('rect', { x: n.x, y: n.y, width: n.w, height: h, rx: 6, fill: k.fill, stroke: k.stroke, 'stroke-width': 2 }, g);
+    el('path', { d: `M${n.x} ${n.y + 6} a6 6 0 0 1 6 -6 h${n.w - 12} a6 6 0 0 1 6 6 v28 h${-n.w} z`, fill: k.head }, g);
+    text(g, cx, n.y + 17, n.text[0], 'ctitle', { direction: 'ltr' });
+    n.members.forEach((m, i) => {
+      const heb = hasHebrew(m);
+      text(g, n.x + 12, n.y + 34 + 14 + 20 * i, m, 'code', { 'text-anchor': 'start', direction: 'ltr' });
+    });
+    return;
+  }
+
+  if (n.kind === 'decision') {
+    el('polygon', { points: `${cx},${n.y} ${n.x + n.w},${cy} ${cx},${n.y + h} ${n.x},${cy}`, fill: k.fill, stroke: k.stroke, 'stroke-width': 2 }, g);
+  } else if (n.kind === 'db') {
+    const ry = 9;
+    el('path', { d: `M${n.x} ${n.y + ry} a${n.w / 2} ${ry} 0 0 0 ${n.w} 0 v${h - 2 * ry} a${n.w / 2} ${ry} 0 0 1 ${-n.w} 0 z`, fill: k.fill, stroke: k.stroke, 'stroke-width': 2 }, g);
+    el('ellipse', { cx, cy: n.y + ry, rx: n.w / 2, ry, fill: k.fill, stroke: k.stroke, 'stroke-width': 2 }, g);
+  } else {
+    const rx = n.kind === 'start' ? h / 2 : (n.kind === 'layer' ? 12 : 10);
+    el('rect', { x: n.x, y: n.y, width: n.w, height: h, rx, fill: k.fill, stroke: k.stroke, 'stroke-width': n.kind === 'layer' ? 1.5 : 2,
+                 'stroke-dasharray': n.kind === 'layer' ? '6 4' : 'none' }, g);
+  }
+
+  const lines = n.text;
+  const lh = 20;
+  const top = (n.kind === 'db' ? cy + 9 : cy) - (lines.length - 1) * lh / 2;
+  lines.forEach((s, i) => {
+    const bold = i === 0 && !n.dir && (n.kind === 'screen' || n.kind === 'screenIn');
+    text(g, cx, top + i * lh, s, 't', { direction: n.dir || (hasHebrew(s) ? 'rtl' : 'ltr'), 'font-weight': bold ? 'bold' : 'normal', 'font-size': bold ? 17 : 15 });
+  });
+}
+
+function anchor(nodes, spec) {
+  const m = spec.match(/^(\w+)\.(top|bottom|left|right)([+-]\d+)?$/);
+  const n = nodes[m[1]], side = m[2], off = m[3] ? parseInt(m[3]) : 0;
+  const h = n.h;
+  switch (side) {
+    case 'top':    return [n.x + n.w / 2 + off, n.y];
+    case 'bottom': return [n.x + n.w / 2 + off, n.y + h];
+    case 'left':   return [n.x, n.y + h / 2 + off];
+    case 'right':  return [n.x + n.w, n.y + h / 2 + off];
+  }
+}
+
+function drawEdge(svg, nodes, e) {
+  if (e.skip) return;
+  const a = anchor(nodes, e.a), b = anchor(nodes, e.b);
+  let pts = [a];
+  if (e.via) pts.push(...e.via);
+  else if (e.route === 'vhv') {
+    const bx = b[0] + (e.side ? Math.sign(a[0] - b[0]) * Math.min(Math.abs(a[0] - b[0]), e.side) : 0);
+    pts.push([a[0], e.mid], [b[0], e.mid]);
+  }
+  else if (a[0] !== b[0] && a[1] !== b[1] && !e.straight) {
+    // simple L / Z routing
+    const sideA = e.a.split('.')[1].replace(/[+-]\d+$/, '');
+    if (sideA === 'top' || sideA === 'bottom') pts.push([a[0], (a[1] + b[1]) / 2], [b[0], (a[1] + b[1]) / 2]);
+    else pts.push([(a[0] + b[0]) / 2, a[1]], [(a[0] + b[0]) / 2, b[1]]);
+  }
+  pts.push(b);
+
+  const color = e.inherit ? '#7B241C' : '#566573';
+  const attrs = { points: pts.map(p => p.join(',')).join(' '), fill: 'none', stroke: color, 'stroke-width': 2,
+                  'stroke-linejoin': 'round', 'stroke-dasharray': e.dash ? '7 5' : 'none' };
+  if (e.inherit) attrs['marker-end'] = 'url(#tri)';
+  else if (e.head !== false) attrs['marker-end'] = 'url(#arrow)';
+  if (e.both) attrs['marker-start'] = 'url(#arrowStart)';
+  el('polyline', attrs, svg);
+
+  if (e.label) {
+    let lx = e.lx, ly = e.ly;
+    if (lx === undefined) {
+      // middle of the longest segment
+      let best = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const len = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+        if (len > best) { best = len; lx = (pts[i][0] + pts[i + 1][0]) / 2; ly = (pts[i][1] + pts[i + 1][1]) / 2; }
+      }
+      if (pts.length === 2 && pts[0][0] === pts[1][0]) lx += 0; // vertical: keep centred
+    }
+    text(svg, lx, ly - (pts.length === 2 && pts[0][1] === pts[1][1] ? 12 : 0), e.label, 'lbl', { direction: 'rtl' });
+  }
+  if (e.ends) {
+    const off = (p, q) => [p[0] + Math.sign(q[0] - p[0]) * 16, p[1] - 12];
+    const [pa, pb] = [off(pts[0], pts[1]), off(pts[pts.length - 1], pts[pts.length - 2])];
+    text(svg, pa[0], pa[1], e.ends[0], 'lbl');
+    text(svg, pb[0], pb[1], e.ends[1], 'lbl');
+  }
+}
+
+function render(name) {
+  const d = D[name];
+  const svg = el('svg', { xmlns: NS, width: d.w, height: d.h, viewBox: `0 0 ${d.w} ${d.h}` });
+  document.getElementById('out').appendChild(svg);
+  const defs = el('defs', {}, svg);
+  const mk = (id, path, fill, refX) => {
+    const m = el('marker', { id, viewBox: '0 0 12 12', refX, refY: 6, markerWidth: 12, markerHeight: 12, orient: 'auto-start-reverse', markerUnits: 'userSpaceOnUse' }, defs);
+    el('path', { d: path, fill, stroke: '#566573', 'stroke-width': 1 }, m);
+  };
+  mk('arrow', 'M0,0 L12,6 L0,12 z', '#566573', 11);
+  mk('arrowStart', 'M0,0 L12,6 L0,12 z', '#566573', 11);
+  const tri = el('marker', { id: 'tri', viewBox: '0 0 16 16', refX: 15, refY: 8, markerWidth: 18, markerHeight: 18, orient: 'auto', markerUnits: 'userSpaceOnUse' }, defs);
+  el('path', { d: 'M0,0 L16,8 L0,16 z', fill: '#fff', stroke: '#7B241C', 'stroke-width': 1.6 }, tri);
+
+  el('rect', { x: 0, y: 0, width: d.w, height: d.h, fill: '#fff' }, svg);
+  text(svg, d.w / 2, 32, d.title, 'title', { direction: 'rtl' });
+
+  const nodes = {};
+  d.nodes.forEach(n => { n.h = nodeHeight(n); nodes[n.id] = n; });
+  // layers first (background), then edges, then the rest of the nodes on top
+  d.nodes.filter(n => n.kind === 'layer').forEach(n => drawNode(svg, n));
+  d.edges.forEach(e => drawEdge(svg, nodes, e));
+  d.nodes.filter(n => n.kind !== 'layer').forEach(n => drawNode(svg, n));
+  (d.labels || []).forEach(l => text(svg, l.x, l.y, l.text, l.cls, { 'font-size': l.size, direction: 'rtl' }));
+  (d.notes || []).forEach(nt => text(svg, nt.x, nt.y, nt.text, 'small', { direction: 'rtl', 'font-size': 14 }));
+
+  if (d.legend) {
+    let x = d.w - 30;
+    const y = d.h - 40;
+    d.legend.forEach(item => {
+      if (item.line) {
+        el('line', { x1: x - 40, y1: y, x2: x, y2: y, stroke: '#566573', 'stroke-width': 2, 'stroke-dasharray': '7 5' }, svg);
+        x -= 50;
+      } else {
+        const k = KIND[item.kind];
+        el('rect', { x: x - 30, y: y - 12, width: 30, height: 24, rx: 5, fill: k.fill, stroke: k.stroke, 'stroke-width': 2 }, svg);
+        x -= 40;
+      }
+      const t = text(svg, x, y, item.text, 't', { 'text-anchor': 'start', direction: 'rtl', 'font-size': 14 });
+      x -= t.getComputedTextLength() + 40;
+    });
+  }
+  document.title = name;
+}
+
+const name = decodeURIComponent(location.hash.slice(1));
+if (D[name]) render(name);
+else Object.keys(D).forEach(render);   // no #name -> show all of them
+</script>
+</body>
+</html>

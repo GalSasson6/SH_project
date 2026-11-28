@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Myrestaurant.ViewModel"
+             xmlns:model="clr-namespace:Myrestaurant.Model"
+             x:Class="Myrestaurant.View.ResultsPage"
+             x:DataType="vm:ResultsViewModel"
+             FlowDirection="RightToLeft"
+             Title="10 המסעדות הכי טובות בשבילך">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16,12" RowSpacing="12" MaximumWidthRequest="620">
+
+        <Label Grid.Row="0" Text="{Binding Title}" Style="{StaticResource PageTitle}" FontSize="22" />
+
+        <!-- The list itself (or a message when nothing was found) -->
+        <Grid Grid.Row="1">
+            <CollectionView ItemsSource="{Binding Results}" SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="model:RestaurantResult">
+                        <Border Style="{StaticResource Card}" Padding="12">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <!-- Rank -->
+                                <Border WidthRequest="40" HeightRequest="40"
+                                        StrokeShape="RoundRectangle 20" StrokeThickness="0"
+                                        BackgroundColor="{StaticResource Primary}"
+                                        VerticalOptions="Center">
+                                    <Label Text="{Binding Rank}" TextColor="White" FontAttributes="Bold"
+                                           FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+
+                                <!-- Name, location, averages -->
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold" />
+                                    <Label Text="{Binding Location, StringFormat='📍 {0}'}" FontSize="14" />
+                                    <Label Text="{Binding DetailsText}" FontSize="13" TextColor="{StaticResource Gray500}" />
+                                </VerticalStackLayout>
+
+                                <!-- Personal match score -->
+                                <VerticalStackLayout Grid.Column="2" VerticalOptions="Center">
+                                    <Label Text="{Binding ScoreText}" FontSize="24" FontAttributes="Bold"
+                                           TextColor="{StaticResource Primary}" HorizontalOptions="Center" />
+                                    <Label Text="{Binding RatingsCountText}" FontSize="12"
+                                           TextColor="{StaticResource Gray500}" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Label Text="לא נמצאו מסעדות במיקום הזה עדיין. אפשר לנסות מיקום אחר, או להוסיף דירוג ממסך הבית."
+                   Style="{StaticResource Subtitle}"
+                   VerticalOptions="Center"
+                   IsVisible="{Binding IsEmpty}" />
+
+            <Label Text="{Binding ErrorMessage}"
+                   Style="{StaticResource ErrorLabel}"
+                   VerticalOptions="Center"
+                   IsVisible="{Binding HasError}" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               VerticalOptions="Center" />
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Button Text="חיפוש חדש" Style="{StaticResource BigButton}" Command="{Binding NewSearchCommand}" />
+            <Button Grid.Column="1" Text="התנתקות" Style="{StaticResource SecondaryButton}"
+                    Command="{Binding LogoutCommand}" />
+        </Grid>
+    </Grid>
+</ContentPage>

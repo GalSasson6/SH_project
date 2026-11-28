@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Myrestaurant.ViewModel"
+             x:Class="Myrestaurant.View.HomePage"
+             x:DataType="vm:HomeViewModel"
+             FlowDirection="RightToLeft"
+             Title="מסך הבית">
+
+    <ScrollView>
+        <VerticalStackLayout Style="{StaticResource PageLayout}" Spacing="20">
+            <Label Text="מה תרצו לעשות?" Style="{StaticResource PageTitle}" Margin="0,20,0,10" />
+
+            <Button Text="📝  הרשמה לאתר"
+                    Style="{StaticResource BigButton}"
+                    Command="{Binding RegisterCommand}" />
+
+            <Button Text="🔑  כניסה עם משתמש קיים"
+                    Style="{StaticResource BigButton}"
+                    Command="{Binding LoginCommand}" />
+
+            <Button Text="⭐  הוספת דירוג מסעדה"
+                    Style="{StaticResource SecondaryButton}"
+                    Command="{Binding AddRatingCommand}" />
+
+            <Label Text="אחרי הכניסה נמצא לך את 10 המסעדות שהכי מתאימות לך."
+                   Style="{StaticResource Subtitle}" Margin="0,10,0,0" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

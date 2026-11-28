@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Myrestaurant.ViewModel"
+             x:Class="Myrestaurant.View.PreferencesPage"
+             x:DataType="vm:PreferencesViewModel"
+             FlowDirection="RightToLeft"
+             Title="מה חשוב לך?">
+
+    <ScrollView>
+        <VerticalStackLayout Style="{StaticResource PageLayout}">
+            <Label Text="{Binding Greeting}" Style="{StaticResource PageTitle}" FontSize="22" />
+
+            <!-- The logged-in user's own actions -->
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <Button Text="⭐ הוספת דירוג" Style="{StaticResource SecondaryButton}"
+                        HeightRequest="48" FontSize="15" Command="{Binding AddRatingCommand}" />
+                <Button Grid.Column="1" Text="🕘 הדירוגים שלי" Style="{StaticResource SecondaryButton}"
+                        HeightRequest="48" FontSize="15" Command="{Binding HistoryCommand}" />
+                <Button Grid.Column="2" Text="התנתקות" Style="{StaticResource SecondaryButton}"
+                        HeightRequest="48" FontSize="15" Command="{Binding LogoutCommand}" />
+            </Grid>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="איפה תרצו לאכול?" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding Location}" Placeholder="עיר, לדוגמה: תל אביב" MaxLength="50" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="כמה חשוב לך כל דבר? (1 = לא חשוב, 10 = הכי חשוב)"
+                           Style="{StaticResource FieldLabel}" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="🍝 רמת האוכל" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding FoodImportance}" Style="{StaticResource ScoreValue}" />
+                    </Grid>
+                    <Slider Minimum="1" Maximum="10" Value="{Binding FoodImportance}" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="🤵 שירות המסעדה" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding ServiceImportance}" Style="{StaticResource ScoreValue}" />
+                    </Grid>
+                    <Slider Minimum="1" Maximum="10" Value="{Binding ServiceImportance}" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="💰 מחירי המסעדה" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding PriceImportance}" Style="{StaticResource ScoreValue}" />
+                    </Grid>
+                    <Slider Minimum="1" Maximum="10" Value="{Binding PriceImportance}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding ErrorMessage}"
+                   Style="{StaticResource ErrorLabel}"
+                   IsVisible="{Binding HasError}" />
+
+            <Button Text="מצאו לי מסעדה"
+                    Style="{StaticResource BigButton}"
+                    Command="{Binding SearchCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

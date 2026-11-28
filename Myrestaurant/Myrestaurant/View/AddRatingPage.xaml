@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Myrestaurant.ViewModel"
+             x:Class="Myrestaurant.View.AddRatingPage"
+             x:DataType="vm:AddRatingViewModel"
+             FlowDirection="RightToLeft"
+             Title="הוספת דירוג">
+
+    <ScrollView>
+        <VerticalStackLayout Style="{StaticResource PageLayout}">
+            <Label Text="דרגו מסעדה" Style="{StaticResource PageTitle}" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="שם המסעדה" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding RestaurantName}" Placeholder="לדוגמה: פיצה נונה" MaxLength="50" />
+
+                    <Label Text="מיקום" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding Location}" Placeholder="עיר, לדוגמה: תל אביב" MaxLength="50" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="ציונים מ-1 עד 10" Style="{StaticResource FieldLabel}" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="🍝 רמת האוכל" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding Food}" Style="{StaticResource ScoreValue}" />
+                    </Grid>
+                    <Slider Minimum="1" Maximum="10" Value="{Binding Food}" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="🤵 השירות" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding Service}" Style="{StaticResource ScoreValue}" />
+                    </Grid>
+                    <Slider Minimum="1" Maximum="10" Value="{Binding Service}" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="💰 המחירים (10 = משתלם מאוד)" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding Price}" Style="{StaticResource ScoreValue}" />
+                    </Grid>
+                    <Slider Minimum="1" Maximum="10" Value="{Binding Price}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding ErrorMessage}"
+                   Style="{StaticResource ErrorLabel}"
+                   IsVisible="{Binding HasError}" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+            <Button Text="הגשה"
+                    Style="{StaticResource BigButton}"
+                    Command="{Binding SubmitCommand}"
+                    IsEnabled="{Binding IsNotBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Myrestaurant.ViewModel"
+             x:Class="Myrestaurant.View.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             FlowDirection="RightToLeft"
+             Title="כניסה">
+
+    <ScrollView>
+        <VerticalStackLayout Style="{StaticResource PageLayout}">
+            <Label Text="כניסה עם משתמש קיים" Style="{StaticResource PageTitle}" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="שם משתמש" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding Username}" Placeholder="שם המשתמש שלך" MaxLength="20" />
+
+                    <Label Text="סיסמה" Style="{StaticResource FieldLabel}" />
+                    <Entry Text="{Binding Password}"
+                           Placeholder="הסיסמה שלך"
+                           IsPassword="True"
+                           ReturnCommand="{Binding LoginCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding ErrorMessage}"
+                   Style="{StaticResource ErrorLabel}"
+                   IsVisible="{Binding HasError}" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+
+            <Button Text="כניסה"
+                    Style="{StaticResource BigButton}"
+                    Command="{Binding LoginCommand}"
+                    IsEnabled="{Binding IsNotBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
